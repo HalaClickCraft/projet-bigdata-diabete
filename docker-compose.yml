@@ -1,0 +1,50 @@
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: diabete-namenode
+    restart: unless-stopped
+    ports:
+      - "9870:9870"   # HDFS Web UI
+      - "9000:9000"   # HDFS RPC
+    volumes:
+      - hadoop_namenode:/hadoop/dfs/name
+      - ./data:/data
+      - ./scripts:/scripts
+    environment:
+      - CLUSTER_NAME=diabete-cluster
+    env_file:
+      - ./hadoop.env
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: diabete-datanode
+    restart: unless-stopped
+    depends_on:
+      - namenode
+    volumes:
+      - hadoop_datanode:/hadoop/dfs/data
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    env_file:
+      - ./hadoop.env
+
+  pyspark:
+    image: jupyter/pyspark-notebook:spark-3.5.0
+    container_name: diabete-pyspark
+    restart: unless-stopped
+    depends_on:
+      - namenode
+    ports:
+      - "8888:8888"   # Jupyter Lab
+      - "4040:4040"   # Spark UI
+    volumes:
+      - ./data:/home/jovyan/work/data
+      - ./scripts:/home/jovyan/work/scripts
+      - ./docs:/home/jovyan/work/docs
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=bigdata
+
+volumes:
+  hadoop_namenode:
+  hadoop_datanode:

@@ -1,0 +1,9 @@
+# Donnees lourdes (a partager via Drive / OneDrive au lieu de Git)
+data/raw/*.csv
+data/clean/*.csv
+data/clean/*.parquet
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
